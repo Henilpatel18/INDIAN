@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Prime Ministers — Leadership Scorecard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#071026; --bg2:#12233a; --accent:#ffd166; --muted:rgba(255,255,255,0.75);
+      --card: rgba(255,255,255,0.03); --glass: rgba(255,255,255,0.04);
+      --success:#4caf50; --warn:#ffb300; --danger:#ff4d4f; --info:#29b6f6;
+      --glass-border: rgba(255,255,255,0.06);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:Inter,system-ui,Arial; color:#fff;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(45,58,80,0.35), transparent),
+                  linear-gradient(180deg,var(--bg1),var(--bg2));
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      padding:28px;
+    }
+
+    header{display:flex;gap:18px;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .title{
+      display:flex;gap:12px;align-items:center
+    }
+    .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,#ff7b54,#ffb86b);display:flex;align-items:center;justify-content:center;font-weight:800;color:#082032;font-size:20px;box-shadow:0 6px 24px rgba(0,0,0,0.5)}
+    h1{margin:0;font-size:20px}
+    p.subtitle{margin:0;color:var(--muted);font-size:13px}
+
+    .controls{display:flex;gap:10px;align-items:center}
+    .search{padding:10px 12px;border-radius:10px;border:1px solid var(--glass-border);background:var(--glass);width:260px;color:#fff}
+    .btn{padding:10px 12px;background:transparent;border:1px solid var(--glass-border);border-radius:10px;cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,#ff7b54,#ffb86b);color:#082032;font-weight:700;border:0}
+    .legend{display:flex;gap:8px;align-items:center}
+
+    /* card */
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;padding:14px;border:1px solid var(--glass-border);box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:18px}
+    .left{min-width:0}
+    .right{position:relative}
+
+    /* scoring basis */
+    .score-box{padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid var(--glass-border)}
+    .score-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+    .score-item{background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;font-size:13px}
+
+    /* table */
+    .table-wrap{overflow:auto;margin-top:14px;border-radius:12px}
+    table{width:100%;border-collapse:collapse;min-width:1000px}
+    thead th{position:sticky;top:0;background:linear-gradient(90deg,#0f1724, #16253b);padding:14px;text-align:left;font-size:13px;color:var(--muted);border-bottom:1px solid rgba(255,255,255,0.04)}
+    th,td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.03);vertical-align:top}
+    tbody tr{transition:transform .18s ease, background .12s ease}
+    tbody tr:hover{transform:translateY(-4px);background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))}
+    .name{font-weight:600}
+    .years{font-size:12px;color:var(--muted);margin-top:6px}
+
+    .badge{display:inline-block;padding:6px 8px;border-radius:8px;font-weight:700;font-size:13px}
+    .g-green{background:rgba(76,175,80,0.12);color:var(--success);border:1px solid rgba(76,175,80,0.12)}
+    .g-yellow{background:rgba(255,179,0,0.08);color:var(--warn);border:1px solid rgba(255,179,0,0.08)}
+    .g-red{background:rgba(255,77,79,0.08);color:var(--danger);border:1px solid rgba(255,77,79,0.08)}
+
+    /* suggestion small */
+    .muted-small{font-size:13px;color:var(--muted)}
+
+    /* simulator styles */
+    .simulator{margin-top:26px;border-radius:12px;padding:16px;border:1px solid var(--glass-border);background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:0 8px 30px rgba(2,6,23,0.45)}
+    .simulator h2{margin:0 0 6px 0}
+    .sim-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .sim-row .full{grid-column:1 / -1}
+    .sim-input, textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--glass-border);background:transparent;color:#fff;font-size:14px}
+    textarea{min-height:110px;resize:vertical}
+    .btn-sim{padding:10px 12px;border-radius:10px;border:0;background:linear-gradient(90deg,#ff7b54,#ffb86b);color:#082032;font-weight:700;cursor:pointer}
+    .result-box{margin-top:12px;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(0,0,0,0.18), rgba(255,255,255,0.02));color:var(--muted)}
+    .badge-miss{display:inline-block;margin:6px 6px 6px 0;padding:6px 10px;border-radius:999px;background:rgba(244,67,54,0.12);color:#ff8a80;border:1px solid rgba(244,67,54,0.12);font-weight:700;font-size:13px}
+    .suggest-list{margin:8px 0 0 16px;color:var(--muted)}
+    .res-score{font-size:18px;margin-bottom:6px}
+    .toast-good{color:var(--success);font-weight:700}
+    .toast-mid{color:var(--warn);font-weight:700}
+    .toast-bad{color:var(--danger);font-weight:700}
+
+    @keyframes pop {from{transform:scale(.98);opacity:0}to{transform:scale(1);opacity:1}}
+    .simulator{animation:pop .22s ease}
+
+    /* responsive tweaks */
+    @media (max-width:980px){.grid{grid-template-columns:1fr;}.controls{flex-wrap:wrap}.search{width:100%}.sim-row{grid-template-columns:1fr}.sim-row .full{grid-column:1/-1}}
+
+    /* print */
+    @media print{body{background:#fff;color:#000} .card, .btn, .search{box-shadow:none} thead th{background:#eee;color:#000}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <div class="logo">PM</div>
+      <div>
+        <h1>Prime Ministers — Leadership Scorecard</h1>
+        <p class="subtitle">Strict 15-point evaluation • Integrity, Unity, Vision, Civil-sense</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input id="search" class="search" placeholder="Search prime minister or keyword..." oninput="filterTable()" />
+     
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="left">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <strong>Scoring Basis (15 points)</strong>
+            <div class="muted-small">Each criterion = 1 point. Higher = better civil-sense & leadership.</div>
+          </div>
+          <div class="legend">
+            <span class="badge g-green">13–15 • Excellent</span>
+            <span class="badge g-yellow">10–12 • Good</span>
+            <span class="badge g-red">0–9 • Weak</span>
+          </div>
+        </div>
+
+        <div class="score-box">
+          <div class="score-list">
+            <div class="score-item">1. Integrity</div>
+            <div class="score-item">2. Vision</div>
+            <div class="score-item">3. Courage</div>
+            <div class="score-item">4. Self-awareness</div>
+            <div class="score-item">5. Respect for institutions</div>
+            <div class="score-item">6. Compassion</div>
+            <div class="score-item">7. Effective governance</div>
+            <div class="score-item">8. Ethical politics</div>
+            <div class="score-item">9. Transparency</div>
+            <div class="score-item">10. Collaboration</div>
+            <div class="score-item">11. Crisis management</div>
+            <div class="score-item">12. Economic management</div>
+            <div class="score-item">13. Social unity</div>
+            <div class="score-item">14. Civil-sense promotion</div>
+            <div class="score-item">15. Legacy</div>
+          </div>
+
+          <div style="margin-top:12px;font-size:13px;color:var(--muted)">Tip: Hover table rows to read quick notes. Use search to filter. This is a strict, evidence-based teacher-style evaluation — opinions are framed as widely-reported criticisms or achievements.</div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="pmTable">
+            <thead>
+              <tr>
+                <th style="width:210px">Prime Minister (years)</th>
+                <th>Score /15</th>
+                <th>Grade</th>
+                <th style="width:260px">Leadership Review</th>
+                <th style="width:280px">Political Games / Criticisms</th>
+                <th style="width:260px">Suggestion</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- 1 -->
+              <tr>
+                <td><div class="name">Jawaharlal Nehru</div><div class="years">(1947–1964)</div></td>
+                <td>9</td>
+                <td><span class="badge g-red">🔴 Weak</span></td>
+                <td>Visionary architect of modern India; strong democratic values but criticised for strategic naivety in defence & foreign policy.</td>
+                <td>Critics argue early handling of Kashmir and underestimation of China hurt security; idealism sometimes outweighed realism.</td>
+                <td>Prioritise defence readiness, pragmatic foreign policy, and faster economic decentralisation.</td>
+              </tr>
+
+              <!-- 2 -->
+              <tr>
+                <td><div class="name">Gulzarilal Nanda</div><div class="years">(1964 — Acting)</div></td>
+                <td>13</td>
+                <td><span class="badge g-green">🟢 Excellent</span></td>
+                <td>Known for personal integrity and simplicity; caretaker PM trusted across parties.</td>
+                <td>Short caretaker terms — limited scope to play political games; largely non‑divisive.</td>
+                <td>Longer tenure needed to implement institutional reforms and strengthen civil services.</td>
+              </tr>
+
+              <!-- 3 -->
+              <tr>
+                <td><div class="name">Lal Bahadur Shastri</div><div class="years">(1964–1966)</div></td>
+                <td>15</td>
+                <td><span class="badge g-green">🟢 Excellent</span></td>
+                <td>Model of integrity and unity; inspired the nation with "Jai Jawan, Jai Kisan" and moral leadership during war.</td>
+                <td>Rarely engaged in vote‑bank tactics; minimal evidence of manipulative politics.</td>
+                <td>Had he lived longer, could have implemented wider reforms; maintain simplicity in office.</td>
+              </tr>
+
+              <!-- 4 -->
+              <tr>
+                <td><div class="name">Gulzarilal Nanda</div><div class="years">(1966 — Acting)</div></td>
+                <td>13</td>
+                <td><span class="badge g-green">🟢 Excellent</span></td>
+                <td>Same strengths as earlier caretaker term — respected, honest, low personal ambition.</td>
+                <td>Again, short tenure limited any major political maneuvering.</td>
+                <td>Needed a stable mandate to push institutional changes.</td>
+              </tr>
+
+              <!-- 5 -->
+              <tr>
+                <td><div class="name">Indira Gandhi</div><div class="years">(1966–1977)</div></td>
+                <td>8</td>
+                <td><span class="badge g-red">🔴 Weak</span></td>
+                <td>Decisive leader; delivered Green Revolution and strong central governance but undermined democratic institutions during Emergency.</td>
+                <td>Declared Emergency (1975) that curtailed civil liberties; centralised power and used state machinery for political ends.</td>
+                <td>Respect constitutional limits, strengthen institutions, avoid authoritarian shortcuts for political control.</td>
+              </tr>
+
+              <!-- 6 -->
+              <tr>
+                <td><div class="name">Morarji Desai</div><div class="years">(1977–1979)</div></td>
+                <td>12</td>
+                <td><span class="badge g-yellow">🟡 Good</span></td>
+                <td>Honest and principled; restored many democratic norms after Emergency but his moralism sometimes made governance rigid.</td>
+                <td>Used moralist rhetoric and austerity appeals which had mixed political effects; limited economic modernisation push.</td>
+                <td>Adopt a pragmatic economic agenda alongside ethical governance to modernise faster.</td>
+              </tr>
+
+              <!-- 7 -->
+              <tr>
+                <td><div class="name">Charan Singh</div><div class="years">(1979–1980)</div></td>
+                <td>10</td>
+                <td><span class="badge g-yellow">🟡 Good</span></td>
+                <td>Strong pro‑farmer stance and clean image; tenure was short and politically unstable.</td>
+                <td>Relied on agrarian promises and regional support; limited national reach due to instability.</td>
+                <td>Build durable alliances and follow through with agricultural reforms to show results.</td>
+              </tr>
+
+              <!-- 8 -->
+              <tr>
+                <td><div class="name">Indira Gandhi</div><div class="years">(1980–1984)</div></td>
+                <td>8</td>
+                <td><span class="badge g-red">🔴 Weak</span></td>
+                <td>Returned with strong mandate; continued centralised approach and strong leadership style, yet controversies persisted.</td>
+                <td>Continued use of central power levers and polarising political strategies in some areas.</td>
+                <td>Focus on rebuilding trust with institutions and reducing centralisation of power.</td>
+              </tr>
+
+              <!-- 9 -->
+              <tr>
+                <td><div class="name">Rajiv Gandhi</div><div class="years">(1984–1989)</div></td>
+                <td>10</td>
+                <td><span class="badge g-yellow">🟡 Good</span></td>
+                <td>Moderniser — pushed telecom and tech reforms; projected a youthful, progressive image.</td>
+                <td>Bofors scandal and accusations of cronyism dented credibility; some foreign policy missteps (Sri Lanka involvement).
+                </td>
+                <td>Improve transparency, tighten procurement oversight, avoid hasty foreign entanglements without consensus.</td>
+              </tr>
+
+              <!-- 10 -->
+              <tr>
+                <td><div class="name">V. P. Singh</div><div class="years">(1989–1990)</div></td>
+                <td>9</td>
+                <td><span class="badge g-red">🔴 Weak</span></td>
+                <td>Campaigned on anti‑corruption; took politically costly stands but struggled with social cohesion during Mandal implementation.</td>
+                <td>Implemented Mandal Commission quotas rapidly — led to caste polarisation and street protests; critics say process lacked consensus.</td>
+                <td>Pursue sensitive social reforms with broader dialogue and phased implementation to avoid social fracture.</td>
+              </tr>
+
+              <!-- 11 -->
+              <tr>
+                <td><div class="name">Chandra Shekhar</div><div class="years">(1990–1991)</div></td>
+                <td>10</td>
+                <td><span class="badge g-yellow">🟡 Good</span></td>
+                <td>Seen as straightforward and nationalist; lacked economic roadmap and relied on outside political support for survival.</td>
+                <td>Short‑term political bargains and reliance on Congress support made governance unstable.</td>
+                <td>Craft a clear economic programme and secure stable political backing for effective governance.</td>
+              </tr>
+
+              <!-- 12 -->
+              <tr>
+                <td><div class="name">P. V. Narasimha Rao</div><div class="years">(1991–1996)</div></td>
+                <td>11</td>
+                <td><span class="badge g-yellow">🟡 Good</span></td>
+                <td>Architect of 1991 economic liberalisation — big long‑term impact. Praised for economic vision, criticised for communal tensions handling.</td>
+                <td>Used economic reform narrative to regain public support; critics point to inadequate proactive measures to protect communal harmony.</td>
+                <td>Pair economic reform with stronger rule‑of‑law measures and community protection programs.</td>
+              </tr>
+
+              <!-- 13 -->
+              <tr>
+                <td><div class="name">Atal Bihari Vajpayee</div><div class="years">(1996 — 13 days)</div></td>
+                <td>14</td>
+                <td><span class="badge g-green">🟢 Excellent</span></td>
+                <td>Respected statesman; balanced diplomacy with development and maintained cross‑party respect even in a short term.</td>
+                <td>Short first term; coalition politics later required compromises that sometimes limited strict governance measures.</td>
+                <td>Maintain statesmanship while enforcing coalition transparency and anti‑corruption discipline.</td>
+              </tr>
+
+              <!-- 14 -->
+              <tr>
+                <td><div class="name">H. D. Deve Gowda</div><div class="years">(1996–1997)</div></td>
+                <td>9</td>
+                <td><span class="badge g-red">🔴 Weak</span></td>
+                <td>Represented regional interests well; honest but had weak central control and limited national authority.</td>
+                <td>Strong regional focus and coalition constraints limited broad national agenda; political bargaining dominated.
+                </td>
+                <td>Strengthen central institutions, expand national outreach beyond regional power bases.</td>
+              </tr>
+
+              <!-- 15 -->
+              <tr>
+                <td><div class="name">Inder Kumar Gujral</div><div class="years">(1997–1998)</div></td>
+                <td>11</td>
+                <td><span class="badge g-yellow">🟡 Good</span></td>
+                <td>Known for diplomatic finesse (Gujral Doctrine); clean image but short tenure limited domestic reforms.</td>
+                <td>Focused on foreign policy goodwill; domestically constrained by coalition politics and short mandate.</td>
+                <td>Translate diplomatic capital into domestic reform agendas with coalition consensus.</td>
+              </tr>
+
+              <!-- 16 -->
+              <tr>
+                <td><div class="name">Atal Bihari Vajpayee</div><div class="years">(1998–2004)</div></td>
+                <td>14</td>
+                <td><span class="badge g-green">🟢 Excellent</span></td>
+                <td>Delivered infrastructure projects (Golden Quadrilateral), showed statesmanlike diplomacy, led India to nuclear tests in 1998 with strong national messaging.</td>
+                <td>Coalition compromises sometimes diluted anti‑corruption action; political bargaining required to hold alliance.
+                </td>
+                <td>Increase transparency in coalition governance and tighten oversight of patronage networks.</td>
+              </tr>
+
+              <!-- 17 -->
+              <tr>
+                <td><div class="name">Manmohan Singh</div><div class="years">(2004–2014)</div></td>
+                <td>12</td>
+                <td><span class="badge g-yellow">🟡 Good</span></td>
+                <td>Respected economist and policymaker; credited for growth and reforms but criticised for weak political control during corruption scandals in government ranks.</td>
+                <td>Multiple high‑profile scams (2G, coal) occurred during his government — critics say he did not act forcefully enough against corrupt ministers or allies.</td>
+                <td>Assert stronger executive oversight, discipline ministers, and champion transparent governance reforms.</td>
+              </tr>
+
+              <!-- 18 -->
+              <tr>
+                <td><div class="name">Narendra Modi</div><div class="years">(2014–present)</div></td>
+                <td>11</td>
+                <td><span class="badge g-yellow">🟡 Good</span></td>
+                <td>Strong leadership, major infrastructure drives, and global outreach; highly effective communicator and organizer.</td>
+                <td>Critics accuse his political strategy of using identity and polarising narratives to consolidate votes; some civil‑sense concerns raised after major policy moves.
+                </td>
+                <td>Prioritise inclusive policies, strengthen protections for minorities, and invest in civic education to raise civil sense.</td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+
+    <aside class="right">
+      <div class="card">
+        <strong>Quick Comparison — At a Glance</strong>
+        <div style="margin-top:10px;color:var(--muted);font-size:13px">Top scores: Shastri (15), Vajpayee (14), Nanda (13). Areas to improve across the board: transparency, civil‑sense promotion, and protecting institutions.</div>
+
+        <hr style="border-color:rgba(255,255,255,0.03);margin:12px 0" />
+
+        <div style="display:grid;gap:8px">
+          <div class="score-box">
+            <strong>How to raise a PM's score (summary)</strong>
+            <ol style="margin:8px 0 0 18px;color:var(--muted)">
+              <li>Strict anti‑corruption enforcement and transparent procurement</li>
+              <li>Invest in civic education and promote national unity programs</li>
+              <li>Phase big social reforms with consensus and clear communication</li>
+              <li>Build strong institutions — independent watchdogs and a free press</li>
+              <li>Prioritise defence readiness and long‑term economic planning</li>
+            </ol>
+          </div>
+
+          <div class="score-box">
+            <strong>Legend — How grades map</strong>
+            <div style="margin-top:8px;color:var(--muted)">
+              <div>🟢 <strong>13–15</strong> Excellent: high integrity, unity & civic sense</div>
+              <div>🟡 <strong>10–12</strong> Good: solid work but needs systemic fixes</div>
+              <div>🔴 <strong>0–9</strong> Weak: serious democratic or civil‑sense issues</div>
+            </div>
+          </div>
+
+          <div class="score-box">
+            <strong>Notes on wording</strong>
+            <div style="margin-top:8px;color:var(--muted);font-size:13px">Criticisms listed are widely reported historical critiques or common scholarly/public opinions — phrased cautiously as 'critics say' rather than legal accusations.</div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <!-- Ideal Prime Minister Simulator (added) -->
+  <div class="simulator card" id="simulator">
+    <h2>🏆 Ideal Prime Minister — Try Your Vision</h2>
+    <div class="sim-row">
+      <input id="pmName" class="sim-input full" placeholder="Your name (e.g., Henil)" />
+      <textarea id="pmVision" class="sim-input full" placeholder="Write your leadership vision — what will you do as PM? (include words like 'unity', 'education', 'transparency', etc.)"></textarea>
+      <button id="simulateBtn" class="btn-sim full">Test My Leadership Score</button>
+    </div>
+
+    <div id="pmResult" class="result-box" aria-live="polite" style="display:none"></div>
+  </div>
+
+  <script>
+    function filterTable(){
+      const q = document.getElementById('search').value.toLowerCase();
+      const rows = Array.from(document.querySelectorAll('#pmTable tbody tr'));
+      rows.forEach(r=>{
+        const txt = r.innerText.toLowerCase();
+        r.style.display = txt.includes(q) ? '' : 'none';
+      })
+    }
+    function resetFilters(){document.getElementById('search').value='';filterTable();}
+    function printCard(){window.print();}
+
+    // Simulator logic — scores your vision against the 15 criteria
+    (function attachSimulator(){
+      const btn = document.getElementById('simulateBtn');
+      btn.addEventListener('click', simulatePM);
+      // allow Ctrl+Enter in textarea to submit
+      document.getElementById('pmVision').addEventListener('keydown', function(e){
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') simulatePM();
+      });
+    })();
+
+    function simulatePM(){
+      const name = document.getElementById('pmName').value.trim();
+      const visionRaw = document.getElementById('pmVision').value.trim();
+      const resultDiv = document.getElementById('pmResult');
+      if(!name || !visionRaw){
+        resultDiv.style.display='block';
+        resultDiv.innerHTML = '<span style="color:var(--warn);font-weight:700">⚠️ Enter both your name and a short vision to test.</span>';
+        return;
+      }
+      const vision = visionRaw.toLowerCase();
+      const keywords = [
+        'integrity','unity','vision','courage','self-awareness','self awareness','selfawareness','respect','education','compassion',
+        'governance','ethical','transparency','collaboration','crisis','economy','economy','development','healthcare','defense',
+        'agriculture','environment','technology','youth','legacy','justice','freedom'
+      ];
+
+      // map keywords to the 15 scoring buckets (simple mapping)
+      const criterionMap = {
+        'integrity':['integrity','honesty','ethical'],
+        'vision':['vision','long-term','legacy'],
+        'courage':['courage','brave','decisive'],
+        'self-awareness':['self-awareness','self awareness','selfawareness','learn','admit'],
+        'respect':['respect','institutions','constitution','democracy'],
+        'compassion':['compassion','welfare','poor','healthcare'],
+        'governance':['governance','govern','administration','effective'],
+        'ethical':['ethical','ethic','integrity'],
+        'transparency':['transparency','open','transparent'],
+        'collaboration':['collaboration','cooperate','ally','coalition'],
+        'crisis':['crisis','war','disaster','pandemic'],
+        'economy':['economy','economic','jobs','growth'],
+        'unity':['unity','integrate','national unity','secular'],
+        'civil-sense':['civil','civic','education','citizen','civic education'],
+        'legacy':['legacy','future','long-term','sustainable']
+      };
+
+      const matchedCriteria = new Set();
+
+      Object.keys(criterionMap).forEach(crit => {
+        const words = criterionMap[crit];
+        for(let w of words){
+          if(vision.includes(w)){
+            matchedCriteria.add(crit);
+            break;
+          }
+        }
+      });
+
+      // score is number of matched criteria (max 15)
+      let score = Math.min(15, matchedCriteria.size);
+
+      // build missing list
+      const allCriteria = Object.keys(criterionMap);
+      const missing = allCriteria.filter(c => !matchedCriteria.has(c));
+
+      // grade
+      let gradeText=''; let toastClass='';
+      if(score>=13){ gradeText='Excellent'; toastClass='toast-good'; }
+      else if(score>=10){ gradeText='Good'; toastClass='toast-mid'; }
+      else{ gradeText='Needs Work'; toastClass='toast-bad'; }
+
+      // roast/praise messages
+      let message = '';
+      if(score>=13) message = `🔥 ${name}, solid vision — looks like a future people‑leader. Keep that moral core.`;
+      else if(score>=10) message = `👍 ${name}, decent vision. Tighten the plan on the missing points and you'll level up.`;
+      else message = `😅 ${name}, this is more like a slogan. Add specifics: unity, transparency, and concrete welfare plans.`;
+
+      // prepare missing badges and suggestions (top 6 missing)
+      const suggestionBank = {
+        'integrity':'Commit to anti‑corruption steps & transparent audits.',
+        'vision':'Set measurable 5/10/20 year goals (education, infra, health).',
+        'courage':'Plan tough reforms (e.g., judicial, defence) and own them publicly.',
+        'self-awareness':'Admit mistakes publicly and show learning plans.',
+        'respect':'Protect institutions; propose checks & balances.',
+        'compassion':'Design welfare schemes with clear beneficiaries.',
+        'governance':'Create a performance charter for ministries.',
+        'ethical':'Ban patronage; enforce procurement transparency.',
+        'transparency':'Publish budgets and progress dashboards openly.',
+        'collaboration':'Form cross-party committees for key reforms.',
+        'crisis':'Publish national emergency plans and drills.',
+        'economy':'Target jobs & MSME growth with measurable KPIs.',
+        'unity':'National youth exchange programs & civic service.',
+        'civil-sense':'National civic curriculum + community service.',
+        'legacy':'Focus on sustainability and future generations.'
+      };
+
+      const missingToShow = missing.slice(0,8);
+      const missingBadges = missingToShow.map(m=>`<span class="badge-miss">${m.replace('-',' ')}</span>`).join('');
+      const missingSuggestions = missingToShow.map(m=>`<li>${suggestionBank[m]||'Work on this area.'}</li>`).join('');
+
+      // render result
+      resultDiv.style.display='block';
+      resultDiv.innerHTML = `
+        <div class="res-score">Score: <strong>${score}/15</strong> — <span class="${toastClass}">${gradeText}</span></div>
+        <div style="margin-bottom:8px">${message}</div>
+        <div><strong>Matched strengths:</strong> ${Array.from(matchedCriteria).slice(0,6).join(', ') || 'None'}</div>
+        <div style="margin-top:8px"><strong>Missing key areas:</strong> ${missingBadges}</div>
+        <div style="margin-top:10px"><strong>Suggestions:</strong><ul class="suggest-list">${missingSuggestions}</ul></div>
+      `;
+
+      // small attention-getter animation
+      resultDiv.style.transform = 'translateY(-6px)';
+      resultDiv.style.opacity = '0';
+      setTimeout(()=>{resultDiv.style.transition='all .28s ease';resultDiv.style.transform='translateY(0)';resultDiv.style.opacity='1';},40);
+    }
+  </script>
+</body>
+</html>
